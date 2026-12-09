@@ -1,10 +1,8 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-<!-- MONETAG_TMA_TAG_PLACEHOLDER:
-     After creating your Telegram Mini App and generating an SDK tag in Monetag,
-     paste the exact Monetag-provided script here. Do not use a guessed/ad-hoc tag.
--->
+<!-- Monetag Telegram Mini App SDK -->
+<script src='//libtl.com/sdk.js' data-zone='12460361' data-sdk='show_12460361'></script>
 
 <meta charset="utf-8">
 <title>Rangoli Puzzle Hub</title>
@@ -57,18 +55,11 @@ button:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2
 #ov{position:fixed;inset:0;background:rgba(20,10,40,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;z-index:20}
 #ov.on{display:flex}
 #ov h2{margin:0;font-size:36px;padding:0 16px}
-main{padding-bottom:78px}
+main{padding-bottom:14px}
 button:disabled{opacity:.55;cursor:default}
 @keyframes pul{50%{transform:scale(1.15)}}
 .hint{animation:pul .5s 3;outline:3px solid #fff;z-index:2;position:relative}
 .note{color:var(--mute);font-size:14px;text-align:center;margin:0}
-#banner{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);height:54px;background:#0f0820;border-top:1px solid #4a3b6b;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mute);font-size:14px;z-index:5}
-#banner small{background:#ffd23f;color:#2a1200;border-radius:4px;padding:0 5px;font-weight:800}
-#ad{position:fixed;inset:0;background:#0a0618;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;z-index:30}
-#ad.on{display:flex}
-#ad h2{margin:0;font-size:26px}
-#ad .vid{width:min(80vw,320px);height:180px;border-radius:16px;background:linear-gradient(135deg,#3a1f6e,#ff4d8d);display:flex;align-items:center;justify-content:center;font-size:64px}
-#ad small{color:var(--mute)}
 @media (prefers-reduced-motion:reduce){.c.clr,.shake,.hint{animation-duration:.01s}}
 </style>
 </head>
@@ -93,7 +84,6 @@ button:disabled{opacity:.55;cursor:default}
 <section id="home"><h1>Rangoli Puzzle Hub</h1><p class="sub">Ek game mein 8 puzzle. Chuno aur khelo!</p><div id="cards"></div></section>
 <section id="game" hidden><div class="top"><button class="alt" id="back" aria-label="Home">‹ Home</button><h2 id="ttl"></h2><button class="alt" id="rst">Naya</button></div><div id="info"></div><div id="stage"></div></section>
 </main>
-<div id="ad"><small>TEST AD — yahan asli ad aayega</small><h2 id="at"></h2><div class="vid">🎬</div><button id="ax"></button><button class="alt" id="as">Chhodo (reward nahi milega)</button></div>
 <div id="ov"><h2 id="om"></h2><button id="ob"></button><button class="alt" id="oh">Home</button></div>
 <script>
 const $=s=>$d.querySelector(s),$d=document;
@@ -154,17 +144,42 @@ const win=()=>{const s=Math.max(1,3-lost);setLv("ar",L+1);S.as=(S.as||0)+s;save(
 const over=()=>done("Jaan khatam!","📺 Ad dekho = +1 jaan",()=>ADS.rewarded(ok=>{if(ok){lives=1;draw()}else arrow()}),1);
 function draw(){upd();gd.innerHTML="";g.forEach((d,i)=>{const s=sn[i],e=E("div","c",s?"🪨":d>=0?Y[d]:"");e.style.cssText=`width:${cs}px;height:${cs}px;font-size:${cs*(s?.55:.7)}px;`+(s?"background:#4a3b6b;cursor:default":d>=0?`background:${COL[(i+d)%6]};`+(hp[i]>1?"outline:3px solid #bfeaff;outline-offset:-3px":""):"background:transparent;cursor:default");if(i==hl)e.classList.add("hint");if(d>=0&&!s)e.onclick=()=>{if(busy)return;if(clear((i/n)|0,i%n,d)){mv++;buzz(10);if(hp[i]>1){hp[i]=1;draw();return}busy=1;e.style.cssText+=`;transition:transform .25s ease-in,opacity .25s;transform:translate(${D[d][1]*cs*2}px,${D[d][0]*cs*2}px);opacity:0;z-index:2;position:relative`;setTimeout(()=>{g[i]=-1;left--;busy=0;draw();if(!left)win()},240)}else{lives--;lost++;buzz(60);e.classList.add("shake");if(!lives)setTimeout(over,300);else upd()}};gd.append(e)})}
 draw()}
-/* ---------- Ads (TEST mode) ----------
-   These are visual test placeholders, NOT real paid ads.
-   Telegram Mini App Monetag ads require the exact SDK/tag from your Monetag dashboard.
-   Native Android APK ads require a compatible Android ad SDK integrated by the APK builder.
-*/
-/* Asli ads ke liye: ADS.adapter set karo (AdMob / AdSense for Games / Ad Placement API) aur ids bharo. */
-const ADS={cfg:{interEveryLevels:2,interMinGapSec:45,interSec:4,rewardSec:5,ids:{banner:"BANNER_UNIT_ID",inter:"INTERSTITIAL_UNIT_ID",rewarded:"REWARDED_UNIT_ID"}},n:0,last:0,tm:0,adapter:null,
-banner(){const b=E("div");b.id="banner";$d.body.append(b);if(this.adapter&&this.adapter.banner)return this.adapter.banner(b,this.cfg.ids.banner);b.innerHTML="<small>AD</small> Test Banner Ad · 320×50"},
-overlay(kind,secs,cb){const a=$("#ad"),x=$("#ax"),sk=$("#as"),rw=kind=="rewarded";a.className="on";$("#at").textContent=rw?"📺 Rewarded Ad (TEST)":"Interstitial Ad (TEST)";sk.hidden=!rw;let t=secs;const tick=()=>{if(t>0){x.textContent=(rw?"Reward milne mein ":"Skip in ")+t+"s";x.disabled=true;t--;this.tm=setTimeout(tick,1000)}else{x.disabled=false;x.textContent=rw?"✓ Reward lo":"Band karo ✕"}};tick();const fin=ok=>{a.className="";clearTimeout(this.tm);cb(ok)};x.onclick=()=>fin(true);sk.onclick=()=>fin(false)},
-inter(next){this.n++;const due=this.n%this.cfg.interEveryLevels==0&&Date.now()-this.last>this.cfg.interMinGapSec*1000;if(!due)return next();this.last=Date.now();if(this.adapter&&this.adapter.interstitial)this.adapter.interstitial(this.cfg.ids.inter,next);else this.overlay("inter",this.cfg.interSec,()=>next())},
-rewarded(cb){if(this.adapter&&this.adapter.rewarded)this.adapter.rewarded(this.cfg.ids.rewarded,cb);else this.overlay("rewarded",this.cfg.rewardSec,cb)}};
+/* ---------- Monetag TMA Ads ---------- */
+const ADS={
+  inAppStarted:false,
+  startInApp(){
+    if(this.inAppStarted)return;
+    this.inAppStarted=true;
+    if(typeof window.show_12460361!=="function"){
+      console.warn("Monetag SDK not ready; in-app ads unavailable.");
+      return;
+    }
+    try{
+      Promise.resolve(window.show_12460361({
+        type:"inApp",
+        inAppSettings:{frequency:2,capping:0.1,interval:30,timeout:5,everyPage:false}
+      })).catch(e=>console.warn("Monetag in-app ad error:",e));
+    }catch(e){console.warn("Monetag in-app ad could not start:",e)}
+  },
+  /* In-App Interstitial is scheduled automatically by Monetag. */
+  inter(next){next()},
+  rewarded(cb){
+    if(typeof window.show_12460361!=="function"){
+      console.warn("Monetag SDK not ready; rewarded ad unavailable.");
+      cb(false);
+      return;
+    }
+    try{
+      Promise.resolve(window.show_12460361()).then(()=>cb(true)).catch(e=>{
+        console.warn("Monetag rewarded ad error:",e);
+        cb(false);
+      });
+    }catch(e){
+      console.warn("Monetag rewarded ad could not start:",e);
+      cb(false);
+    }
+  }
+};
 /* ---------- 4. 2048 ---------- */
 function g2048(){mk();let g=Array(16).fill(0),sc=0;const gd=E("div","grid"),W=Math.min(innerWidth*.9,400),cs=(W-12-9)/4;gd.style.gridTemplateColumns=`repeat(4,${cs}px)`;stage.append(gd);
 const add=()=>{const e=g.map((v,i)=>v?-1:i).filter(i=>i>=0);if(e.length)g[e[R(e.length)]]=Math.random()<.9?2:4};
@@ -193,8 +208,9 @@ const draw=()=>{row.innerHTML="";p.forEach((a,i)=>{const e=E("div","peg"+(i==sel
 /* ---------- Home ---------- */
 const G={blast:{n:"Block Blast",i:"🧱",f:blast,s:()=>"Best "+(S.bl||0),k:"#ff9f1c"},bottle:{n:"Bottle Sort",i:"🧪",f:bottle,s:()=>"Level "+Lv("bt"),k:"#2ec4b6"},arrow:{n:"Arrow Escape",i:"🏹",f:arrow,s:()=>"Level "+Lv("ar"),k:"#ff4d8d"},g2048:{n:"2048",i:"🔢",f:g2048,s:()=>"Best "+(S.g2||0),k:"#ffd23f"},memory:{n:"Memory Match",i:"🧠",f:memory,s:()=>"Level "+Lv("me"),k:"#8a7bff"},lights:{n:"Lights Out",i:"💡",f:lights,s:()=>"Level "+Lv("lo"),k:"#35c7ff"},slide:{n:"Slide Puzzle",i:"🧩",f:slideP,s:()=>"Best "+(S.sl||"-"),k:"#9be15d"},hanoi:{n:"Tower of Hanoi",i:"🗼",f:hanoi,s:()=>"Level "+Lv("ha"),k:"#ff6b6b"}};
 function home(){clean();$("#game").hidden=true;$("#home").hidden=false;const c=$("#cards");c.innerHTML="";Object.keys(G).forEach(k=>{const g=G[k],b=E("button","card");b.style.setProperty("--k",g.k);b.innerHTML=`<i>${g.i}</i><b>${g.n}</b><small>${g.s()}</small>`;b.onclick=()=>{cur=k;clean();$("#home").hidden=true;$("#game").hidden=false;$("#ttl").textContent=g.n;g.f()};c.append(b)})}
-ADS.banner();$("#back").onclick=home;$("#oh").onclick=()=>{$("#ov").classList.remove("on");home()};$("#rst").onclick=()=>{clean();G[cur].f()};
+ADS.startInApp();$("#back").onclick=home;$("#oh").onclick=()=>{$("#ov").classList.remove("on");home()};$("#rst").onclick=()=>{clean();G[cur].f()};
 home();
 </script>
 </body>
 </html>
+
