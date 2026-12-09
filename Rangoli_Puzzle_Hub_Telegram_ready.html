@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<!-- MONETAG_TMA_TAG_PLACEHOLDER:
+     After creating your Telegram Mini App and generating an SDK tag in Monetag,
+     paste the exact Monetag-provided script here. Do not use a guessed/ad-hoc tag.
+-->
+
+<meta charset="utf-8">
+<title>Rangoli Puzzle Hub</title>
+<meta name="claude:search" content="Rangoli Puzzle Hub is a collection of eight classic puzzle games in one app: block blast, bottle water sort, arrow escape, 2048, memory match, lights out, sliding tiles and tower of hanoi. Pick a game from the home screen, solve levels and beat your best scores. Dark, colourful mobile-friendly design.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1a1030;--panel:#26164a;--cell:#35225e;--ink:#fff4e0;--mute:#b8a6dc;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(circle at 50% 0,#3a1f6e,var(--bg) 60%);color:var(--ink);font-family:"Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none;overflow-x:hidden}
+main{max-width:480px;margin:0 auto;padding:14px;min-height:100%;display:flex;flex-direction:column}
+h1{margin:6px 0 2px;font-size:32px;font-weight:800;line-height:1}
+.sub{color:var(--mute);margin:0 0 14px}
+#cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--panel);border:0;border-radius:18px;padding:16px 10px;color:var(--ink);font:inherit;text-align:center;cursor:pointer;border-bottom:5px solid var(--k)}
+.card:active{transform:translateY(2px)}
+.card i{display:block;font-style:normal;font-size:40px;line-height:1.2}
+.card b{display:block;font-size:19px}
+.card small{color:var(--mute);font-size:14px}
+.top{display:flex;align-items:center;gap:10px}
+.top h2{margin:0;font-size:24px;flex:1}
+button{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:14px;padding:8px 18px;cursor:pointer;background:#ff9f1c;color:#2a1200;touch-action:manipulation}
+button.alt{background:var(--panel);color:var(--ink)}
+button:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#info{text-align:center;color:var(--mute);font-size:18px;margin:6px 0 10px;min-height:28px}
+#stage{display:flex;flex-direction:column;align-items:center;gap:14px;touch-action:none}
+.grid{display:grid;gap:3px;padding:6px;background:var(--panel);border-radius:16px}
+.c{background:var(--cell);border-radius:22%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#2a1200;cursor:pointer}
+.c.f,.b{box-shadow:inset 0 -4px 0 rgba(0,0,0,.22),inset 0 3px 0 rgba(255,255,255,.3)}
+.c.pv{opacity:.55;box-shadow:none}
+.c.clr{animation:clr .22s ease-in forwards}
+.shake{animation:sh .25s}
+@keyframes clr{to{transform:scale(.2);opacity:0}}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.tray{display:flex;width:100%;max-width:420px}
+.slot{flex:1;display:flex;align-items:center;justify-content:center;touch-action:none}
+.pc{position:relative}
+.b{position:absolute;border-radius:22%}
+.ghost{position:fixed;z-index:9;pointer-events:none}
+.bots{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;max-width:420px}
+.bot{width:46px;height:150px;border:3px solid var(--mute);border-top:0;border-radius:0 0 22px 22px;display:flex;flex-direction:column-reverse;overflow:hidden;cursor:pointer;background:rgba(255,255,255,.05)}
+.bot.sel{transform:translateY(-12px);border-color:#fff}
+.seg{height:25%}
+.pegs{display:flex;gap:10px;width:100%;max-width:420px}
+.peg{flex:1;height:230px;display:flex;flex-direction:column-reverse;align-items:center;background:var(--panel);border-radius:16px;padding:8px 0;cursor:pointer;gap:3px}
+.peg.sel{outline:3px solid #fff}
+.disc{height:26px;border-radius:13px}
+#ov{position:fixed;inset:0;background:rgba(20,10,40,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;z-index:20}
+#ov.on{display:flex}
+#ov h2{margin:0;font-size:36px;padding:0 16px}
+main{padding-bottom:78px}
+button:disabled{opacity:.55;cursor:default}
+@keyframes pul{50%{transform:scale(1.15)}}
+.hint{animation:pul .5s 3;outline:3px solid #fff;z-index:2;position:relative}
+.note{color:var(--mute);font-size:14px;text-align:center;margin:0}
+#banner{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);height:54px;background:#0f0820;border-top:1px solid #4a3b6b;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mute);font-size:14px;z-index:5}
+#banner small{background:#ffd23f;color:#2a1200;border-radius:4px;padding:0 5px;font-weight:800}
+#ad{position:fixed;inset:0;background:#0a0618;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;z-index:30}
+#ad.on{display:flex}
+#ad h2{margin:0;font-size:26px}
+#ad .vid{width:min(80vw,320px);height:180px;border-radius:16px;background:linear-gradient(135deg,#3a1f6e,#ff4d8d);display:flex;align-items:center;justify-content:center;font-size:64px}
+#ad small{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){.c.clr,.shake,.hint{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<script>
+/* Telegram Mini App bootstrap.
+   This also safely does nothing when the game is opened outside Telegram. */
+(function () {
+  try {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+  } catch (e) {
+    console.warn("Telegram WebApp initialization skipped:", e);
+  }
+})();
+</script>
+
+<main>
+<section id="home"><h1>Rangoli Puzzle Hub</h1><p class="sub">Ek game mein 8 puzzle. Chuno aur khelo!</p><div id="cards"></div></section>
+<section id="game" hidden><div class="top"><button class="alt" id="back" aria-label="Home">‹ Home</button><h2 id="ttl"></h2><button class="alt" id="rst">Naya</button></div><div id="info"></div><div id="stage"></div></section>
+</main>
+<div id="ad"><small>TEST AD — yahan asli ad aayega</small><h2 id="at"></h2><div class="vid">🎬</div><button id="ax"></button><button class="alt" id="as">Chhodo (reward nahi milega)</button></div>
+<div id="ov"><h2 id="om"></h2><button id="ob"></button><button class="alt" id="oh">Home</button></div>
+<script>
+const $=s=>$d.querySelector(s),$d=document;
+const E=(t,c,x)=>{const e=$d.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const R=n=>Math.floor(Math.random()*n),shuf=a=>{for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const COL=["#ff9f1c","#ff4d8d","#2ec4b6","#9be15d","#8a7bff","#ffd23f","#35c7ff","#ff6b6b","#c77dff","#f2f2f2"];
+let S={};try{S=JSON.parse(localStorage.getItem("pz")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("pz",JSON.stringify(S))}catch(e){}};
+const stage=$("#stage"),info=$("#info"),buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+let cur,SH;
+function clean(){$d.onkeydown=$d.onpointermove=$d.onpointerup=$d.onpointercancel=null;stage.onpointerdown=stage.onpointerup=null;$d.querySelectorAll(".ghost").forEach(g=>g.remove())}
+function done(m,b,f,raw){$("#om").textContent=m;$("#ob").textContent=b;$("#ob").onclick=()=>{$("#ov").classList.remove("on");raw?f():ADS.inter(f)};$("#ov").classList.add("on")}
+const mk=()=>{stage.innerHTML="";info.textContent=""};
+const Lv=k=>S[k]||1,setLv=(k,v)=>{S[k]=v;save()};
+/* ---------- 1. Blast ---------- */
+function blast(){mk();SH=SH||"x|xx|x/x|xxx|x/x/x|xxxx|x/x/x/x|xx/xx|xxx/xxx/xxx|xx/x.|xx/.x|x./xx|.x/xx|xxx/x../x..|xxx/..x/..x|..x/..x/xxx|x../x../xxx|xxx/.x.|xx./.xx|.xx/xx.|xxxxx".split("|").map(s=>{const r=s.split("/"),c=[];r.forEach((a,i)=>[...a].forEach((h,j)=>h=="x"&&c.push([i,j])));return{c,h:r.length,w:r[0].length}});
+const N=8,W=Math.min(innerWidth*.9,innerHeight*.48,420),cs=(W-12-21)/8,st=cs+3,g=Array(64).fill(0);let pc=[],sc=0,busy=0,dr,gh,pv=[];
+const gd=E("div","grid");gd.style.gridTemplateColumns=`repeat(8,${cs}px)`;const el=[];for(let i=0;i<64;i++){const d=E("div","c");d.style.cssText=`width:${cs}px;height:${cs}px;cursor:default`;gd.append(d);el.push(d)}
+const tr=E("div","tray");tr.style.height=cs*3.1+"px";stage.append(gd,tr);
+const fits=(p,r,c)=>p.c.every(([i,j])=>{const y=r+i,x=c+j;return y>=0&&x>=0&&y<N&&x<N&&!g[y*N+x]});
+const can=p=>{for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(fits(p,r,c))return 1};
+const pe=(p,s)=>{const d=E("div","pc");d.style.cssText=`width:${p.w*(s+3)-3}px;height:${p.h*(s+3)-3}px`;p.c.forEach(([i,j])=>{const b=E("div","b");b.style.cssText=`left:${j*(s+3)}px;top:${i*(s+3)}px;width:${s}px;height:${s}px;background:${COL[p.k]}`;d.append(b)});return d};
+const draw=(x=[])=>{el.forEach((d,i)=>{d.style.background=g[i]?COL[g[i]-1]:"";d.className="c"+(g[i]?" f":"")+(x.includes(i)?" clr":"")});info.textContent="Score "+sc+" · Best "+(S.bl||0)};
+const tdraw=()=>{tr.innerHTML="";pc.forEach((p,i)=>{const s=E("div","slot");s.dataset.i=i;if(p)s.append(pe(p,Math.round(cs*.6)));tr.append(s)})};
+const deal=()=>{let t=0;do pc=[0,1,2].map(()=>({...SH[R(SH.length)],k:R(6)}));while(!pc.some(can)&&++t<30);tdraw()};
+const clr=()=>{pv.forEach(i=>{el[i].classList.remove("pv");if(!g[i])el[i].style.background=""});pv=[]};
+const mv=e=>{const p=dr.p,gw=p.w*st-3,gh2=p.h*st-3,x=e.clientX-gw/2,y=e.clientY-gh2-44;gh.style.left=x+"px";gh.style.top=y+"px";const r0=gd.getBoundingClientRect();dr.c=Math.round((x-r0.left-6)/st);dr.r=Math.round((y-r0.top-6)/st);clr();if(fits(p,dr.r,dr.c))p.c.forEach(([i,j])=>{const k=(dr.r+i)*N+dr.c+j;el[k].classList.add("pv");el[k].style.background=COL[p.k];pv.push(k)})};
+const end=()=>{clr();gh&&gh.remove();gh=dr=null;tdraw()};
+tr.onpointerdown=e=>{if(busy)return;const s=e.target.closest(".slot");if(!s||!pc[+s.dataset.i])return;const p=pc[+s.dataset.i];dr={i:+s.dataset.i,p,r:-9,c:-9};gh=pe(p,cs);gh.classList.add("ghost");$d.body.append(gh);s.style.opacity=.3;mv(e);e.preventDefault()};
+$d.onpointermove=e=>dr&&mv(e);$d.onpointercancel=()=>dr&&end();
+$d.onpointerup=()=>{if(!dr)return;const{i,p,r,c}=dr,ok=fits(p,r,c);end();if(!ok)return;busy=1;p.c.forEach(([a,b])=>g[(r+a)*N+c+b]=p.k+1);pc[i]=null;sc+=p.c.length;buzz(15);
+const ok2=k=>[...Array(N).keys()],full=new Set();let L=0;
+for(let k=0;k<N;k++){if(ok2().every(x=>g[k*N+x])){L++;ok2().forEach(x=>full.add(k*N+x))}if(ok2().every(y=>g[y*N+k])){L++;ok2().forEach(y=>full.add(y*N+k))}}
+if(L){sc+=L*L*10;buzz([20,30,40])}if(sc>(S.bl||0)){S.bl=sc;save()}draw([...full]);tdraw();
+setTimeout(()=>{full.forEach(k=>g[k]=0);if(pc.every(x=>!x))deal();draw();busy=0;if(!pc.some(x=>x&&can(x)))done("Game over! Score "+sc,"Phir se",blast)},L?230:0)};
+deal();draw()}
+/* ---------- 2. Bottle ---------- */
+function bottle(){mk();const L=Lv("bt"),n=Math.min(3+L,9),all=[];info.textContent="Level "+L;for(let c=0;c<n;c++)for(let k=0;k<4;k++)all.push(c);shuf(all);const b=[];for(let i=0;i<n;i++)b.push(all.splice(0,4));b.push([],[]);let sel=-1;const row=E("div","bots");stage.append(row);
+const draw=()=>{row.innerHTML="";b.forEach((a,i)=>{const d=E("div","bot"+(i==sel?" sel":""));d.onclick=()=>tap(i);a.forEach(c=>{const s=E("div","seg");s.style.background=COL[c];d.append(s)});row.append(d)})};
+const tap=i=>{if(sel<0){if(b[i].length)sel=i}else{if(sel!=i){const f=b[sel],t=b[i];if(f.length&&t.length<4&&(!t.length||t.at(-1)==f.at(-1))){const c=f.at(-1);while(f.length&&f.at(-1)==c&&t.length<4)t.push(f.pop())}}sel=-1}draw();
+if(b.every(a=>!a.length||(a.length==4&&a.every(x=>x==a[0])))){setLv("bt",L+1);done("Wah! Level "+L+" pura","Agla level",bottle)}};draw()}
+/* ---------- 3. Arrow ---------- */
+function arrowOld(){mk();const L=Lv("ar"),n=Math.min(4+Math.ceil(L/2),8),D=[[-1,0],[0,1],[1,0],[0,-1]],Y="↑→↓←",g=Array(n*n).fill(-1);let lives=3,left=0;
+const clear=(r,c,d)=>{for(r+=D[d][0],c+=D[d][1];r>=0&&c>=0&&r<n&&c<n;r+=D[d][0],c+=D[d][1])if(g[r*n+c]>=0)return 0;return 1};
+for(let t=0;t<300&&left<n*n*.6;t++){const r=R(n),c=R(n),d=R(4);if(g[r*n+c]<0&&clear(r,c,d)){g[r*n+c]=d;left++}}
+const W=Math.min(innerWidth*.9,420),cs=(W-12-3*(n-1))/n,gd=E("div","grid");gd.style.gridTemplateColumns=`repeat(${n},${cs}px)`;stage.append(gd);
+const draw=()=>{info.textContent=`Level ${L} · Jaan ${"❤".repeat(lives)}`;gd.innerHTML="";g.forEach((d,i)=>{const e=E("div","c",d>=0?Y[d]:"");e.style.cssText=`width:${cs}px;height:${cs}px;font-size:${cs*.7}px;${d>=0?"background:"+COL[(i+d)%6]:"background:transparent;cursor:default"}`;if(d>=0)e.onclick=()=>{if(clear((i/n)|0,i%n,d)){g[i]=-1;left--;buzz(10);draw();if(!left){setLv("ar",L+1);done("Shabash! Level "+L+" pura","Agla level",arrow)}}else{lives--;buzz(60);e.classList.add("shake");if(!lives)done("Jaan khatam!","Dobara",arrow);else info.textContent=`Level ${L} · Jaan ${"❤".repeat(lives)}`}};gd.append(e)})};draw()}
+/* ---------- 3b. Arrow Escape PRO ---------- */
+const H=()=>S.hn==null?3:S.hn;
+function arrow(){mk();const L=Lv("ar"),n=Math.min(4+Math.ceil(L/2),9),D=[[-1,0],[0,1],[1,0],[0,-1]],Y="↑→↓←",g=Array(n*n).fill(-1),hp=Array(n*n).fill(1),sn=Array(n*n).fill(0);let lives=3,left=0,lost=0,mv=0,busy=0,hl=-1;
+const occ=i=>g[i]>=0||sn[i],clear=(r,c,d)=>{for(r+=D[d][0],c+=D[d][1];r>=0&&c>=0&&r<n&&c<n;r+=D[d][0],c+=D[d][1])if(occ(r*n+c))return 0;return 1};
+for(let k=0,m=L>=5?Math.min((L-3)>>1,n+1):0;k<m;k++)sn[R(n*n)]=1;
+for(let t=0;t<500&&left<n*n*(.5+Math.min(L,10)*.02);t++){const i=R(n*n);if(!occ(i)){const d=R(4);if(clear((i/n)|0,i%n,d)){g[i]=d;hp[i]=L>=3&&Math.random()<.3?2:1;left++}}}
+const W=Math.min(innerWidth*.9,420),cs=(W-12-3*(n-1))/n,gd=E("div","grid"),hb=E("button","alt");gd.style.gridTemplateColumns=`repeat(${n},${cs}px)`;stage.append(gd,hb);if(L>=3)stage.append(E("p","note","❄ = 2 baar tap karo"+(L>=5?" · 🪨 = patthar, rasta band":"")));
+const upd=()=>{info.textContent=`Level ${L} · Jaan ${"❤".repeat(lives)} · Baaki ${left}`;hb.textContent=H()>0?`💡 Hint (${H()})`:"📺 Free hint (ad dekho)"};
+hb.onclick=()=>{const f=()=>{hl=g.findIndex((d,i)=>d>=0&&clear((i/n)|0,i%n,d));draw();setTimeout(()=>{hl=-1;draw()},1800)};if(H()>0){S.hn=H()-1;save();f()}else ADS.rewarded(ok=>{if(ok)f()})};
+const win=()=>{const s=Math.max(1,3-lost);setLv("ar",L+1);S.as=(S.as||0)+s;save();done("Level "+L+" pura! "+"⭐".repeat(s),"Agla level",arrow)};
+const over=()=>done("Jaan khatam!","📺 Ad dekho = +1 jaan",()=>ADS.rewarded(ok=>{if(ok){lives=1;draw()}else arrow()}),1);
+function draw(){upd();gd.innerHTML="";g.forEach((d,i)=>{const s=sn[i],e=E("div","c",s?"🪨":d>=0?Y[d]:"");e.style.cssText=`width:${cs}px;height:${cs}px;font-size:${cs*(s?.55:.7)}px;`+(s?"background:#4a3b6b;cursor:default":d>=0?`background:${COL[(i+d)%6]};`+(hp[i]>1?"outline:3px solid #bfeaff;outline-offset:-3px":""):"background:transparent;cursor:default");if(i==hl)e.classList.add("hint");if(d>=0&&!s)e.onclick=()=>{if(busy)return;if(clear((i/n)|0,i%n,d)){mv++;buzz(10);if(hp[i]>1){hp[i]=1;draw();return}busy=1;e.style.cssText+=`;transition:transform .25s ease-in,opacity .25s;transform:translate(${D[d][1]*cs*2}px,${D[d][0]*cs*2}px);opacity:0;z-index:2;position:relative`;setTimeout(()=>{g[i]=-1;left--;busy=0;draw();if(!left)win()},240)}else{lives--;lost++;buzz(60);e.classList.add("shake");if(!lives)setTimeout(over,300);else upd()}};gd.append(e)})}
+draw()}
+/* ---------- Ads (TEST mode) ----------
+   These are visual test placeholders, NOT real paid ads.
+   Telegram Mini App Monetag ads require the exact SDK/tag from your Monetag dashboard.
+   Native Android APK ads require a compatible Android ad SDK integrated by the APK builder.
+*/
+/* Asli ads ke liye: ADS.adapter set karo (AdMob / AdSense for Games / Ad Placement API) aur ids bharo. */
+const ADS={cfg:{interEveryLevels:2,interMinGapSec:45,interSec:4,rewardSec:5,ids:{banner:"BANNER_UNIT_ID",inter:"INTERSTITIAL_UNIT_ID",rewarded:"REWARDED_UNIT_ID"}},n:0,last:0,tm:0,adapter:null,
+banner(){const b=E("div");b.id="banner";$d.body.append(b);if(this.adapter&&this.adapter.banner)return this.adapter.banner(b,this.cfg.ids.banner);b.innerHTML="<small>AD</small> Test Banner Ad · 320×50"},
+overlay(kind,secs,cb){const a=$("#ad"),x=$("#ax"),sk=$("#as"),rw=kind=="rewarded";a.className="on";$("#at").textContent=rw?"📺 Rewarded Ad (TEST)":"Interstitial Ad (TEST)";sk.hidden=!rw;let t=secs;const tick=()=>{if(t>0){x.textContent=(rw?"Reward milne mein ":"Skip in ")+t+"s";x.disabled=true;t--;this.tm=setTimeout(tick,1000)}else{x.disabled=false;x.textContent=rw?"✓ Reward lo":"Band karo ✕"}};tick();const fin=ok=>{a.className="";clearTimeout(this.tm);cb(ok)};x.onclick=()=>fin(true);sk.onclick=()=>fin(false)},
+inter(next){this.n++;const due=this.n%this.cfg.interEveryLevels==0&&Date.now()-this.last>this.cfg.interMinGapSec*1000;if(!due)return next();this.last=Date.now();if(this.adapter&&this.adapter.interstitial)this.adapter.interstitial(this.cfg.ids.inter,next);else this.overlay("inter",this.cfg.interSec,()=>next())},
+rewarded(cb){if(this.adapter&&this.adapter.rewarded)this.adapter.rewarded(this.cfg.ids.rewarded,cb);else this.overlay("rewarded",this.cfg.rewardSec,cb)}};
+/* ---------- 4. 2048 ---------- */
+function g2048(){mk();let g=Array(16).fill(0),sc=0;const gd=E("div","grid"),W=Math.min(innerWidth*.9,400),cs=(W-12-9)/4;gd.style.gridTemplateColumns=`repeat(4,${cs}px)`;stage.append(gd);
+const add=()=>{const e=g.map((v,i)=>v?-1:i).filter(i=>i>=0);if(e.length)g[e[R(e.length)]]=Math.random()<.9?2:4};
+const draw=()=>{gd.innerHTML="";g.forEach(v=>{const e=E("div","c",v||"");e.style.cssText=`width:${cs}px;height:${cs}px;font-size:${cs*(v>999?.3:.4)}px;cursor:default;background:${v?COL[Math.min(Math.log2(v)-1,9)|0]:""}`;gd.append(e)});if(sc>(S.g2||0)){S.g2=sc;save()}info.textContent="Score "+sc+" · Best "+(S.g2||0)};
+const slide=a=>{a=a.filter(x=>x);for(let i=0;i<a.length-1;i++)if(a[i]==a[i+1]){a[i]*=2;sc+=a[i];a.splice(i+1,1)}while(a.length<4)a.push(0);return a};
+const go=d=>{let ch=0;for(let i=0;i<4;i++){let ix=[0,1,2,3].map(k=>d<2?i*4+k:i+k*4);if(d%2)ix.reverse();const o=ix.map(k=>g[k]),n=slide(o);ix.forEach((k,j)=>g[k]=n[j]);if(n.join()!=o.join())ch=1}
+if(ch){add();buzz(8)}draw();if(!g.includes(0)&&!g.some((v,i)=>(i%4<3&&v==g[i+1])||(i<12&&v==g[i+4])))done("Game over! Score "+sc,"Phir se",g2048)};
+$d.onkeydown=e=>{const d={ArrowLeft:0,ArrowRight:1,ArrowUp:2,ArrowDown:3}[e.key];if(d!=null){e.preventDefault();go(d)}};
+let sx,sy;stage.onpointerdown=e=>{sx=e.clientX;sy=e.clientY};stage.onpointerup=e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;go(Math.abs(dx)>Math.abs(dy)?(dx<0?0:1):(dy<0?2:3))};
+add();add();draw()}
+/* ---------- 5. Memory ---------- */
+function memory(){mk();const L=Lv("me"),pairs=Math.min(5+L,10),em=shuf([..."🪔🌸🦚🐘🍉🎈🚀🍭🎲🌙"].slice(0,pairs).flatMap(x=>[x,x])),cols=pairs>7?5:4,W=Math.min(innerWidth*.9,420),cs=(W-12-3*(cols-1))/cols,gd=E("div","grid");gd.style.gridTemplateColumns=`repeat(${cols},${cs}px)`;stage.append(gd);
+let open=[],mt=0,mv=0,lock=0;const t=em.map((x,i)=>{const e=E("div","c","?");e.style.cssText=`width:${cs}px;height:${cs*.9}px;font-size:${cs*.5}px;color:var(--mute)`;e.onclick=()=>{if(lock||open.includes(i)||e.dataset.m)return;e.textContent=x;e.style.background=COL[i%6];open.push(i);if(open.length==2){mv++;const[a,b]=open;if(em[a]==em[b]){t[a].dataset.m=t[b].dataset.m=1;open=[];if(++mt==pairs){setLv("me",L+1);done("Wah! "+mv+" chaalon mein","Agla level",memory)}}else{lock=1;setTimeout(()=>{[a,b].forEach(k=>{t[k].textContent="?";t[k].style.background=""});open=[];lock=0},650)}}info.textContent=`Level ${L} · Chaal ${mv}`};gd.append(e);return e});info.textContent=`Level ${L} · Chaal 0`}
+/* ---------- 6. Lights Out ---------- */
+function lights(){mk();const L=Lv("lo"),n=5,g=Array(25).fill(0),W=Math.min(innerWidth*.9,380),cs=(W-12-12)/5,gd=E("div","grid");gd.style.gridTemplateColumns=`repeat(5,${cs}px)`;stage.append(gd);
+const tg=i=>{const r=(i/5)|0,c=i%5;[[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const y=r+a,x=c+b;if(y>=0&&x>=0&&y<5&&x<5)g[y*5+x]^=1})};
+do{g.fill(0);for(let k=0;k<3+L;k++)tg(R(25))}while(!g.includes(1));let mv=0;
+const draw=()=>{gd.innerHTML="";g.forEach((v,i)=>{const e=E("div","c");e.style.cssText=`width:${cs}px;height:${cs}px;background:${v?"#ffd23f":""}`;e.onclick=()=>{tg(i);mv++;buzz(8);draw();if(!g.includes(1)){setLv("lo",L+1);done("Saari batti band! "+mv+" chaal","Agla level",lights)}};gd.append(e)});info.textContent=`Level ${L} · Chaal ${mv} · Sab batti band karo`};draw()}
+/* ---------- 7. Slide ---------- */
+function slideP(){mk();const g=[1,2,3,4,5,6,7,8,0],W=Math.min(innerWidth*.9,380),cs=(W-12-6)/3,gd=E("div","grid");gd.style.gridTemplateColumns=`repeat(3,${cs}px)`;stage.append(gd);let mv=0,z=8,p=-1;
+for(let k=0;k<80;k++){const r=(z/3)|0,c=z%3,o=[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([y,x])=>y>=0&&x>=0&&y<3&&x<3).map(([y,x])=>y*3+x).filter(q=>q!=p);const q=o[R(o.length)];g[z]=g[q];g[q]=0;p=z;z=q}
+const draw=()=>{gd.innerHTML="";g.forEach((v,i)=>{const e=E("div","c",v||"");e.style.cssText=`width:${cs}px;height:${cs}px;font-size:${cs*.5}px;background:${v?COL[v%6]:"transparent"}`;e.onclick=()=>{const d=Math.abs(i-z);if(v&&((d==3)||(d==1&&((i/3)|0)==((z/3)|0)))){g[z]=v;g[i]=0;z=i;mv++;buzz(8);draw();if(g.slice(0,8).every((x,j)=>x==j+1)){const b=S.sl;if(!b||mv<b){S.sl=mv;save()}done("Solve! "+mv+" chaal","Phir se",slideP)}}};gd.append(e)});info.textContent=`Chaal ${mv} · Best ${S.sl||"-"} · 1 se 8 tak lagao`};draw()}
+/* ---------- 8. Hanoi ---------- */
+function hanoi(){mk();const L=Lv("ha"),d=Math.min(2+L,7),p=[[...Array(d).keys()].reverse(),[],[]];let sel=-1,mv=0;const row=E("div","pegs");stage.append(row);
+const draw=()=>{row.innerHTML="";p.forEach((a,i)=>{const e=E("div","peg"+(i==sel?" sel":""));e.onclick=()=>{if(sel<0){if(a.length)sel=i}else{if(sel!=i&&(!a.length||a.at(-1)>p[sel].at(-1))){a.push(p[sel].pop());mv++;buzz(8)}sel=-1}draw();if(p[2].length==d){setLv("ha",L+1);done("Shabash! "+mv+" chaal (best "+(2**d-1)+")","Agla level",hanoi)}};a.forEach(k=>{const x=E("div","disc");x.style.cssText=`width:${30+k*12}%;background:${COL[k]}`;e.append(x)});row.append(e)});info.textContent=`Level ${L} · Chaal ${mv} · Saari plate teesre khambe par`};draw()}
+/* ---------- Home ---------- */
+const G={blast:{n:"Block Blast",i:"🧱",f:blast,s:()=>"Best "+(S.bl||0),k:"#ff9f1c"},bottle:{n:"Bottle Sort",i:"🧪",f:bottle,s:()=>"Level "+Lv("bt"),k:"#2ec4b6"},arrow:{n:"Arrow Escape",i:"🏹",f:arrow,s:()=>"Level "+Lv("ar"),k:"#ff4d8d"},g2048:{n:"2048",i:"🔢",f:g2048,s:()=>"Best "+(S.g2||0),k:"#ffd23f"},memory:{n:"Memory Match",i:"🧠",f:memory,s:()=>"Level "+Lv("me"),k:"#8a7bff"},lights:{n:"Lights Out",i:"💡",f:lights,s:()=>"Level "+Lv("lo"),k:"#35c7ff"},slide:{n:"Slide Puzzle",i:"🧩",f:slideP,s:()=>"Best "+(S.sl||"-"),k:"#9be15d"},hanoi:{n:"Tower of Hanoi",i:"🗼",f:hanoi,s:()=>"Level "+Lv("ha"),k:"#ff6b6b"}};
+function home(){clean();$("#game").hidden=true;$("#home").hidden=false;const c=$("#cards");c.innerHTML="";Object.keys(G).forEach(k=>{const g=G[k],b=E("button","card");b.style.setProperty("--k",g.k);b.innerHTML=`<i>${g.i}</i><b>${g.n}</b><small>${g.s()}</small>`;b.onclick=()=>{cur=k;clean();$("#home").hidden=true;$("#game").hidden=false;$("#ttl").textContent=g.n;g.f()};c.append(b)})}
+ADS.banner();$("#back").onclick=home;$("#oh").onclick=()=>{$("#ov").classList.remove("on");home()};$("#rst").onclick=()=>{clean();G[cur].f()};
+home();
+</script>
+</body>
+</html>
